@@ -24,7 +24,7 @@ Boarding time is estimated: 30 minutes before departure, or 45 minutes on routes
 
 ## Live status sources
 
-The app only requests flight status when you tap, never automatically. It picks the source by flight:
+The app only requests flight status when you tap, never automatically, and only from 24 hours before departure. It picks the source by flight:
 
 | Flight | Source |
 |---|---|
