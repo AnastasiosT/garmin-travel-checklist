@@ -1,0 +1,72 @@
+<resources>
+    <strings>
+        <string id="AppName">Reise+Listen</string>
+
+        <string id="SList1Name">Liste 1: Name</string>
+        <string id="SList1Items">Liste 1: Einträge (kommagetrennt)</string>
+        <string id="SList2Name">Liste 2: Name</string>
+        <string id="SList2Items">Liste 2: Einträge (kommagetrennt)</string>
+        <string id="SList3Name">Liste 3: Name</string>
+        <string id="SList3Items">Liste 3: Einträge (kommagetrennt)</string>
+
+        <string id="SBcbp">Bordkarten (Barcode-Text, mehrere mit | trennen)</string>
+        <string id="SHomeTz">Heimat-Zeitzone (UTC-Versatz, z.B. +1)</string>
+        <string id="SBooking">Buchungscode</string>
+        <string id="SApiKey">aviationstack API-Key</string>
+        <string id="SAirlabsKey">AirLabs API-Key</string>
+        <string id="SAfklKey">AF-KLM API-Key</string>
+        <string id="SSchipholId">Schiphol Client ID</string>
+        <string id="SSchipholSecret">Schiphol Client Secret</string>
+
+        <string id="SSeg1Flight">Flug 1: Flugnummer (z.B. KL1234)</string>
+        <string id="SSeg1Route">Flug 1: Strecke (z.B. STR-AMS)</string>
+        <string id="SSeg1Dep">Flug 1: Abflug Ortszeit (TT.MM.JJJJ HH:MM)</string>
+        <string id="SSeg1Tz">Flug 1: UTC-Versatz Abflugort (z.B. +1)</string>
+        <string id="SSeg1Gate">Flug 1: Gate</string>
+        <string id="SSeg1Seat">Flug 1: Sitz</string>
+
+        <string id="SSeg2Flight">Flug 2: Flugnummer</string>
+        <string id="SSeg2Route">Flug 2: Strecke</string>
+        <string id="SSeg2Dep">Flug 2: Abflug Ortszeit (TT.MM.JJJJ HH:MM)</string>
+        <string id="SSeg2Tz">Flug 2: UTC-Versatz Abflugort</string>
+        <string id="SSeg2Gate">Flug 2: Gate</string>
+        <string id="SSeg2Seat">Flug 2: Sitz</string>
+
+        <string id="SSeg3Flight">Flug 3: Flugnummer</string>
+        <string id="SSeg3Route">Flug 3: Strecke</string>
+        <string id="SSeg3Dep">Flug 3: Abflug Ortszeit (TT.MM.JJJJ HH:MM)</string>
+        <string id="SSeg3Tz">Flug 3: UTC-Versatz Abflugort</string>
+        <string id="SSeg3Gate">Flug 3: Gate</string>
+        <string id="SSeg3Seat">Flug 3: Sitz</string>
+        <string id="SSeg4Flight">Flug 4: Flugnummer</string>
+        <string id="SSeg4Route">Flug 4: Strecke</string>
+        <string id="SSeg4Dep">Flug 4: Abflug Ortszeit (TT.MM.JJJJ HH:MM)</string>
+        <string id="SSeg4Tz">Flug 4: UTC-Versatz Abflugort</string>
+        <string id="SSeg4Gate">Flug 4: Gate</string>
+        <string id="SSeg4Seat">Flug 4: Sitz</string>
+        <string id="SSeg5Flight">Flug 5: Flugnummer</string>
+        <string id="SSeg5Route">Flug 5: Strecke</string>
+        <string id="SSeg5Dep">Flug 5: Abflug Ortszeit (TT.MM.JJJJ HH:MM)</string>
+        <string id="SSeg5Tz">Flug 5: UTC-Versatz Abflugort</string>
+        <string id="SSeg5Gate">Flug 5: Gate</string>
+        <string id="SSeg5Seat">Flug 5: Sitz</string>
+        <string id="SSeg6Flight">Flug 6: Flugnummer</string>
+        <string id="SSeg6Route">Flug 6: Strecke</string>
+        <string id="SSeg6Dep">Flug 6: Abflug Ortszeit (TT.MM.JJJJ HH:MM)</string>
+        <string id="SSeg6Tz">Flug 6: UTC-Versatz Abflugort</string>
+        <string id="SSeg6Gate">Flug 6: Gate</string>
+        <string id="SSeg6Seat">Flug 6: Sitz</string>
+        <string id="SSeg7Flight">Flug 7: Flugnummer</string>
+        <string id="SSeg7Route">Flug 7: Strecke</string>
+        <string id="SSeg7Dep">Flug 7: Abflug Ortszeit (TT.MM.JJJJ HH:MM)</string>
+        <string id="SSeg7Tz">Flug 7: UTC-Versatz Abflugort</string>
+        <string id="SSeg7Gate">Flug 7: Gate</string>
+        <string id="SSeg7Seat">Flug 7: Sitz</string>
+        <string id="SSeg8Flight">Flug 8: Flugnummer</string>
+        <string id="SSeg8Route">Flug 8: Strecke</string>
+        <string id="SSeg8Dep">Flug 8: Abflug Ortszeit (TT.MM.JJJJ HH:MM)</string>
+        <string id="SSeg8Tz">Flug 8: UTC-Versatz Abflugort</string>
+        <string id="SSeg8Gate">Flug 8: Gate</string>
+        <string id="SSeg8Seat">Flug 8: Sitz</string>
+    </strings>
+</resources>

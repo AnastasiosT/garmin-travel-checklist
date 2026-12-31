@@ -1,0 +1,255 @@
+<resources>
+    <properties>
+        <property id="List1Name" type="string">Packliste</property>
+        <property id="List1Items" type="string">Reisepass,Bordkarte,Handy-Ladekabel,Garmin-Ladekabel,Powerbank,Reiseadapter,Kopfhörer,Kreditkarte,Bargeld,Medikamente,Zahnbürste,Laptop + Netzteil</property>
+        <property id="List2Name" type="string">Vor Abfahrt</property>
+        <property id="List2Items" type="string">Fenster zu,Heizung runter,Müll raus,Stecker raus,Pflanzen gegossen,Schlüssel dabei</property>
+        <property id="List3Name" type="string">Einkauf</property>
+        <property id="List3Items" type="string"></property>
+        <property id="Bcbp" type="string"></property>
+        <property id="HomeTz" type="string">+1</property>
+        <property id="Booking" type="string"></property>
+        <property id="ApiKey" type="string"></property>
+        <property id="SchipholId" type="string"></property>
+        <property id="AirlabsKey" type="string"></property>
+        <property id="AfklKey" type="string"></property>
+        <property id="SchipholSecret" type="string"></property>
+        <property id="Seg1Flight" type="string">KL1832</property>
+        <property id="Seg1Route" type="string">STR-AMS</property>
+        <property id="Seg1Dep" type="string">14.11.2026 14:10</property>
+        <property id="Seg1Tz" type="string">+1</property>
+        <property id="Seg1Gate" type="string"></property>
+        <property id="Seg1Seat" type="string"></property>
+        <property id="Seg2Flight" type="string">KL809</property>
+        <property id="Seg2Route" type="string">AMS-KUL</property>
+        <property id="Seg2Dep" type="string">14.11.2026 20:25</property>
+        <property id="Seg2Tz" type="string">+1</property>
+        <property id="Seg2Gate" type="string"></property>
+        <property id="Seg2Seat" type="string">18D</property>
+        <property id="Seg3Flight" type="string">KL810</property>
+        <property id="Seg3Route" type="string">KUL-AMS</property>
+        <property id="Seg3Dep" type="string">22.11.2026 23:50</property>
+        <property id="Seg3Tz" type="string">+8</property>
+        <property id="Seg3Gate" type="string"></property>
+        <property id="Seg3Seat" type="string"></property>
+        <property id="Seg4Flight" type="string">KL1827</property>
+        <property id="Seg4Route" type="string">AMS-STR</property>
+        <property id="Seg4Dep" type="string">23.11.2026 08:00</property>
+        <property id="Seg4Tz" type="string">+1</property>
+        <property id="Seg4Gate" type="string"></property>
+        <property id="Seg4Seat" type="string"></property>
+        <property id="Seg5Flight" type="string"></property>
+        <property id="Seg5Route" type="string"></property>
+        <property id="Seg5Dep" type="string"></property>
+        <property id="Seg5Tz" type="string"></property>
+        <property id="Seg5Gate" type="string"></property>
+        <property id="Seg5Seat" type="string"></property>
+        <property id="Seg6Flight" type="string"></property>
+        <property id="Seg6Route" type="string"></property>
+        <property id="Seg6Dep" type="string"></property>
+        <property id="Seg6Tz" type="string"></property>
+        <property id="Seg6Gate" type="string"></property>
+        <property id="Seg6Seat" type="string"></property>
+        <property id="Seg7Flight" type="string"></property>
+        <property id="Seg7Route" type="string"></property>
+        <property id="Seg7Dep" type="string"></property>
+        <property id="Seg7Tz" type="string"></property>
+        <property id="Seg7Gate" type="string"></property>
+        <property id="Seg7Seat" type="string"></property>
+        <property id="Seg8Flight" type="string"></property>
+        <property id="Seg8Route" type="string"></property>
+        <property id="Seg8Dep" type="string"></property>
+        <property id="Seg8Tz" type="string"></property>
+        <property id="Seg8Gate" type="string"></property>
+        <property id="Seg8Seat" type="string"></property>
+    </properties>
+
+    <settings>
+        <setting propertyKey="@Properties.List1Name" title="@Strings.SList1Name">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.List1Items" title="@Strings.SList1Items">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.List2Name" title="@Strings.SList2Name">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.List2Items" title="@Strings.SList2Items">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.List3Name" title="@Strings.SList3Name">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.List3Items" title="@Strings.SList3Items">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Bcbp" title="@Strings.SBcbp">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.HomeTz" title="@Strings.SHomeTz">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Booking" title="@Strings.SBooking">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.ApiKey" title="@Strings.SApiKey">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.AirlabsKey" title="@Strings.SAirlabsKey">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.AfklKey" title="@Strings.SAfklKey">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.SchipholId" title="@Strings.SSchipholId">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.SchipholSecret" title="@Strings.SSchipholSecret">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg1Flight" title="@Strings.SSeg1Flight">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg1Route" title="@Strings.SSeg1Route">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg1Dep" title="@Strings.SSeg1Dep">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg1Tz" title="@Strings.SSeg1Tz">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg1Gate" title="@Strings.SSeg1Gate">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg1Seat" title="@Strings.SSeg1Seat">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg2Flight" title="@Strings.SSeg2Flight">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg2Route" title="@Strings.SSeg2Route">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg2Dep" title="@Strings.SSeg2Dep">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg2Tz" title="@Strings.SSeg2Tz">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg2Gate" title="@Strings.SSeg2Gate">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg2Seat" title="@Strings.SSeg2Seat">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg3Flight" title="@Strings.SSeg3Flight">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg3Route" title="@Strings.SSeg3Route">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg3Dep" title="@Strings.SSeg3Dep">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg3Tz" title="@Strings.SSeg3Tz">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg3Gate" title="@Strings.SSeg3Gate">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg3Seat" title="@Strings.SSeg3Seat">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg4Flight" title="@Strings.SSeg4Flight">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg4Route" title="@Strings.SSeg4Route">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg4Dep" title="@Strings.SSeg4Dep">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg4Tz" title="@Strings.SSeg4Tz">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg4Gate" title="@Strings.SSeg4Gate">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg4Seat" title="@Strings.SSeg4Seat">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg5Flight" title="@Strings.SSeg5Flight">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg5Route" title="@Strings.SSeg5Route">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg5Dep" title="@Strings.SSeg5Dep">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg5Tz" title="@Strings.SSeg5Tz">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg5Gate" title="@Strings.SSeg5Gate">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg5Seat" title="@Strings.SSeg5Seat">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg6Flight" title="@Strings.SSeg6Flight">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg6Route" title="@Strings.SSeg6Route">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg6Dep" title="@Strings.SSeg6Dep">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg6Tz" title="@Strings.SSeg6Tz">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg6Gate" title="@Strings.SSeg6Gate">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg6Seat" title="@Strings.SSeg6Seat">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg7Flight" title="@Strings.SSeg7Flight">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg7Route" title="@Strings.SSeg7Route">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg7Dep" title="@Strings.SSeg7Dep">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg7Tz" title="@Strings.SSeg7Tz">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg7Gate" title="@Strings.SSeg7Gate">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg7Seat" title="@Strings.SSeg7Seat">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg8Flight" title="@Strings.SSeg8Flight">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg8Route" title="@Strings.SSeg8Route">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg8Dep" title="@Strings.SSeg8Dep">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg8Tz" title="@Strings.SSeg8Tz">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg8Gate" title="@Strings.SSeg8Gate">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+        <setting propertyKey="@Properties.Seg8Seat" title="@Strings.SSeg8Seat">
+            <settingConfig type="alphaNumeric"/>
+        </setting>
+    </settings>
+</resources>
