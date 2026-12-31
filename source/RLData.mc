@@ -33,19 +33,18 @@ module RLData {
         return (r == null) ? "" : r;
     }
 
+    // Mit find/substring statt zeichenweise, damit lange Importe die Uhr nicht ausbremsen
     function split(s as String, sep as Char) as Array<String> {
         var out = [] as Array<String>;
-        var cur = "";
-        var c = s.toCharArray();
-        for (var i = 0; i < c.size(); i++) {
-            if (c[i] == sep) {
-                out.add(cur);
-                cur = "";
-            } else {
-                cur += c[i].toString();
-            }
+        var sepText = sep.toString();
+        var rest = s;
+        var i = rest.find(sepText);
+        while (i != null) {
+            out.add(sub(rest, 0, i as Number));
+            rest = sub(rest, (i as Number) + 1, rest.length());
+            i = rest.find(sepText);
         }
-        out.add(cur);
+        out.add(rest);
         return out;
     }
 
@@ -53,15 +52,99 @@ module RLData {
         return n.format("%02d");
     }
 
+    // ---------- Reise-Import ----------
+    // Text von der Handy-Seite (web/index.html), Datensätze mit | getrennt, Felder mit ;
+    // Flug:  Flugnummer;Strecke;JJJJ-MM-TT HH:MM;UTC-Versatz;Gate;Sitz;Code;Dauer in min;Koordinaten
+    //        Koordinaten "lat,lon,lat,lon" (Start, Ziel), nur für Flughäfen außerhalb von Airports.mc
+    // Liste: *;Name;Eintrag,Eintrag,...
+
+    var _tripRaw as String = "";
+    var _tripRecs as Array<Array<String> > = [] as Array<Array<String> >;
+
+    function tripRecords() as Array<Array<String> > {
+        var raw = trim(prop("Trip"));
+        if (!raw.equals(_tripRaw)) {
+            var recs = [] as Array<Array<String> >;
+            if (raw.length() > 0) {
+                var parts = split(raw, '|');
+                for (var i = 0; i < parts.size(); i++) {
+                    recs.add(split(parts[i], ';'));
+                }
+            }
+            _tripRecs = recs;
+            _tripRaw = raw;
+        }
+        return _tripRecs;
+    }
+
+    function isListRecord(f as Array<String>) as Boolean {
+        return f.size() >= 3 && trim(f[0]).equals("*");
+    }
+
+    // Koordinaten eines Flughafens aus dem Import, null wenn nicht enthalten
+    function tripCoords(iata as String) as Array<Float>? {
+        var recs = tripRecords();
+        for (var i = 0; i < recs.size(); i++) {
+            var f = recs[i];
+            if (isListRecord(f) || f.size() < 9) {
+                continue;
+            }
+            var route = trim(f[1]);
+            var c = split(f[8], ',');
+            if (route.length() < 7 || c.size() < 4) {
+                continue;
+            }
+            var k = -1;
+            if (sub(route, 0, 3).equals(iata)) {
+                k = 0;
+            } else if (sub(route, route.length() - 3, route.length()).equals(iata)) {
+                k = 2;
+            }
+            if (k >= 0) {
+                var lat = c[k].toFloat();
+                var lon = c[k + 1].toFloat();
+                if (lat != null && lon != null) {
+                    return [lat, lon] as Array<Float>;
+                }
+            }
+        }
+        return null;
+    }
+
     // ---------- Checklisten ----------
 
+    // Importierte Listen ersetzen die Listen aus den Einzelfeldern
+    function importedLists() as Array<Array<String> > {
+        var out = [] as Array<Array<String> >;
+        var recs = tripRecords();
+        for (var i = 0; i < recs.size(); i++) {
+            if (isListRecord(recs[i])) {
+                out.add(recs[i]);
+            }
+        }
+        return out;
+    }
+
     function listName(i as Number) as String {
-        var n = trim(prop("List" + (i + 1) + "Name"));
+        var imp = importedLists();
+        var n = "";
+        if (imp.size() > 0) {
+            n = (i < imp.size()) ? trim(imp[i][1]) : "";
+        } else {
+            n = trim(prop("List" + (i + 1) + "Name"));
+        }
         return (n.length() == 0) ? ("Liste " + (i + 1)) : n;
     }
 
     function listItems(i as Number) as Array<String> {
-        var raw = split(prop("List" + (i + 1) + "Items"), ',');
+        var imp = importedLists();
+        var text = "";
+        if (imp.size() > 0) {
+            text = (i < imp.size()) ? imp[i][2] : "";
+        } else {
+            text = prop("List" + (i + 1) + "Items");
+        }
+        var raw = split(text, ',');
         var out = [] as Array<String>;
         for (var k = 0; k < raw.size(); k++) {
             var t = trim(raw[k]);
@@ -198,31 +281,33 @@ module RLData {
             :gate => gate,
             :seat => seat,
             :pnr => pnr,
+            :dur => null,
             :noTime => false
         };
     }
 
-    // Reise-Import von der Handy-Seite (web/index.html), Flüge mit | getrennt:
-    // Flugnummer;Strecke;JJJJ-MM-TT HH:MM;UTC-Versatz;Gate;Sitz;Buchungscode
+    // Flüge aus dem Reise-Import
     function importedSegments() as Array<Dictionary> {
         var out = [] as Array<Dictionary>;
-        var raw = trim(prop("Trip"));
-        if (raw.length() == 0) {
-            return out;
-        }
-        var recs = split(raw, '|');
+        var recs = tripRecords();
         for (var i = 0; i < recs.size() && out.size() < SEG_COUNT; i++) {
-            var f = split(recs[i], ';');
-            if (f.size() < 4) {
+            var f = recs[i];
+            if (isListRecord(f) || f.size() < 4) {
                 continue;
             }
-            while (f.size() < 7) {
-                f.add("");
+            var seg = makeSeg(out.size() + 1, trim(f[0]), trim(f[1]), trim(f[2]), trim(f[3]),
+                              field(f, 4), field(f, 5), field(f, 6));
+            var dur = field(f, 7).toNumber();
+            if (dur != null && dur > 0) {
+                seg.put(:dur, dur);
             }
-            out.add(makeSeg(out.size() + 1, trim(f[0]), trim(f[1]), trim(f[2]), trim(f[3]),
-                            trim(f[4]), trim(f[5]), trim(f[6])));
+            out.add(seg);
         }
         return out;
+    }
+
+    function field(f as Array<String>, i as Number) as String {
+        return (i < f.size()) ? trim(f[i]) : "";
     }
 
     // Flüge aus den Einzelfeldern Seg1..Seg8
@@ -270,11 +355,11 @@ module RLData {
         return (dx as Number) > (dy as Number);
     }
 
-    // Index des nächsten noch nicht abgeflogenen Segments, sonst -1
+    // Index des nächsten noch nicht abgeflogenen Segments (mit Verspätung), sonst -1
     function nextSegment(segs as Array<Dictionary>) as Number {
         var now = Time.now().value();
         for (var i = 0; i < segs.size(); i++) {
-            var dep = segs[i][:dep];
+            var dep = effDep(segs[i]);
             if (dep != null && (dep as Number) > now) {
                 return i;
             }
@@ -434,5 +519,45 @@ module RLData {
             return null;
         }
         return d;
+    }
+
+    // Gemeldete Verspätung in Minuten, 0 wenn keine bekannt
+    function delayMinutes(live as Dictionary?) as Number {
+        if (live == null || live["delay"] == null) {
+            return 0;
+        }
+        var n = live["delay"].toString().toNumber();
+        return (n == null || n < 0 || n > 1440) ? 0 : n;
+    }
+
+    function isCancelled(seg as Dictionary) as Boolean {
+        var live = liveFor(seg);
+        return live != null && ((live["state"] != null && live["state"].toString().equals("CNX"))
+            || (live["status"] != null && live["status"].toString().equals("cancelled")));
+    }
+
+    // Verspätung beim Abflug. Bei Ankunftsdaten ("A") ist nur die Landung bekannt.
+    function depDelay(seg as Dictionary) as Number {
+        var live = liveFor(seg);
+        if (live != null && live["dir"] != null && live["dir"].toString().equals("A")) {
+            return 0;
+        }
+        return delayMinutes(live);
+    }
+
+    // Abflug inkl. Verspätung (UTC-Epoch)
+    function effDep(seg as Dictionary) as Number? {
+        if (seg[:dep] == null) {
+            return null;
+        }
+        return (seg[:dep] as Number) + depDelay(seg) * 60;
+    }
+
+    // Ankunft inkl. Verspätung (UTC-Epoch), null ohne Flugdauer
+    function effArr(seg as Dictionary) as Number? {
+        if (seg[:dep] == null || seg[:dur] == null) {
+            return null;
+        }
+        return (seg[:dep] as Number) + ((seg[:dur] as Number) + delayMinutes(liveFor(seg))) * 60;
     }
 }

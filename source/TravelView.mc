@@ -17,8 +17,6 @@ class TravelView extends WatchUi.View {
     private var _msg as String = "";     // Lade-/Fehlermeldung
     private var _loading as Boolean = false;
     private var _fetcher as LiveFetcher? = null;
-    private var _fetchSlot as Number = 0;
-    private var _fetchFlight as String = "";
 
     function initialize() {
         View.initialize();
@@ -80,9 +78,7 @@ class TravelView extends WatchUi.View {
             WatchUi.requestUpdate();
             return;
         }
-        _fetchSlot = s[:slot] as Number;
-        _fetchFlight = RLData.normFlight(s[:flight] as String);
-        _fetcher = new LiveFetcher(self);
+        _fetcher = new LiveFetcher(method(:onLive));
         var err = (_fetcher as LiveFetcher).start(s);
         if (err != null) {
             _msg = err;
@@ -98,16 +94,12 @@ class TravelView extends WatchUi.View {
         _loading = false;
         _fetcher = null;
         if (live != null) {
-            Log.i("Status ok: " + live["state"] + " " + live["status"] + " Gate " + live["gate"] + " +" + live["delay"]);
-            live.put("fl", _fetchFlight);
-            Application.Storage.setValue("live" + _fetchSlot, live as Dictionary<String, String or Number>);
             _msg = "";
             if (Attention has :vibrate) {
                 Attention.vibrate([new Attention.VibeProfile(50, 150)]);
             }
         } else {
             _msg = (err == null) ? "Fehler" : err;
-            Log.i("Status-Fehler: " + _msg);
         }
         WatchUi.requestUpdate();
     }
@@ -176,7 +168,7 @@ class TravelView extends WatchUi.View {
             cd = "Zeit fehlt";
             cdColor = Graphics.COLOR_LT_GRAY;
         } else if (s[:dep] != null) {
-            var diff = (s[:dep] as Number) - now;
+            var diff = (RLData.effDep(s) as Number) - now;
             if (diff > 0) {
                 cd = RLData.countdown(diff);
                 if (diff < 3600) { cdColor = Graphics.COLOR_ORANGE; }

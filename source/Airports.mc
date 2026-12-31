@@ -1,7 +1,8 @@
 import Toybox.Lang;
 import Toybox.Math;
 
-// Koordinaten gängiger Flughäfen (für Wetter und Langstrecken-Erkennung)
+// Koordinaten gängiger Flughäfen (für Wetter und Langstrecken-Erkennung).
+// Alle anderen liefert die Handy-Seite im Reise-Import mit.
 (:background)
 module Airports {
 
@@ -25,7 +26,7 @@ module Airports {
             "NRT" => [35.77, 140.39], "HND" => [35.55, 139.78], "CGK" => [-6.13, 106.66]
         };
         var v = t[iata];
-        return (v == null) ? null : v as Array<Float>;
+        return (v == null) ? RLData.tripCoords(iata) : v as Array<Float>;
     }
 
     // Großkreis-Distanz in km, -1 wenn unbekannt

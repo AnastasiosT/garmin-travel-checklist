@@ -7,6 +7,7 @@ A Connect IQ app for the Garmin Enduro 3 that combines packing checklists with a
 | Feature | Menu entry | What it does |
 |---|---|---|
 | Trips | Reise | Up to 8 flights with countdown, gate, seat and booking code |
+| Connection | Umstieg + airport | Time from landing to boarding, next gate, warning when it gets tight |
 | Live status | Reise, then tap | Delay, new departure time, terminal, gate and baggage belt |
 | In-flight view | Im Flug | Remaining distance, speed, altitude and estimated arrival from GPS |
 | Weather | Wetter | Forecast and local time at the next destination |
@@ -15,7 +16,7 @@ A Connect IQ app for the Garmin Enduro 3 that combines packing checklists with a
 | Boarding alerts | runs in background | Reminders 60, 30, 15 and 5 minutes before boarding |
 | Glance | glance list | Next flight within 14 days, otherwise progress of the first list |
 
-Boarding time is estimated: 30 minutes before departure, or 45 minutes on routes over 3,500 km.
+Boarding time is estimated: 30 minutes before departure, or 45 minutes on routes over 3,500 km. When a live status reports a delay, countdowns and alerts move with it. One extra alert still comes 60 minutes before the original boarding time, in case the delay shrinks.
 
 ## Controls
 
@@ -24,20 +25,27 @@ Boarding time is estimated: 30 minutes before departure, or 45 minutes on routes
 
 ## Trip planner page
 
-`web/index.html` is a small phone page for entering flights. It works out the UTC offset, including daylight saving time, and shows your routes on a globe with a countdown to the next flight.
+`web/index.html` is a small phone page for flights and packing lists. It works out UTC offsets, including daylight saving time, and shows your routes, layovers and a countdown to the next flight. `web/airports.js` holds about 3,200 airports with scheduled flights.
 
-1. Add your flights and tap **Copy for watch**.
+1. Add your flights and up to 3 lists, then tap **Copy for watch**.
 2. In the Connect IQ app, open the settings of Reise+Listen.
 3. Replace the content of **Reise-Import** with the copied text and save.
 
 This needs the private beta app, because apps copied by USB have no settings on the phone.
 
-The import holds up to 8 flights separated by `|`, each with these fields:
+The import holds up to 8 flights and 3 lists separated by `|`. Trailing empty fields can be left out:
 
 ```
-flight;route;YYYY-MM-DD HH:MM;UTC offset;gate;seat;booking code
-KL1234;STR-AMS;2027-03-01 06:00;+1;B12;18D;ABC123
+flight;route;YYYY-MM-DD HH:MM;UTC offset;gate;seat;booking code;minutes in the air;lat,lon,lat,lon
+*;list name;item,item,item
+
+KL1234;STR-AMS;2027-03-01 06:00;+1;B12;18D;ABC123;85
+*;Packing;Passport,Charger
 ```
+
+- The flight time is needed for the connection view.
+- Coordinates (origin, then destination) are only needed for airports missing from `source/Airports.mc`.
+- If the import contains a list, it replaces all lists from the single fields.
 
 While the import contains a flight, the single flight fields are ignored. Clear it to use them again.
 
@@ -87,7 +95,7 @@ UTC offsets in the single flight fields are fixed, so adjust them yourself for d
 
 ## Limitations
 
-- Weather, long-haul detection and remaining distance only work for airports listed in `source/Airports.mc`.
+- With the single flight fields, weather, long-haul detection and remaining distance only work for airports listed in `source/Airports.mc`. Flights from the trip planner work with any airport.
 - Never commit API keys. Enter them in the app settings.
 
 ## Troubleshooting

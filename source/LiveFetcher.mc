@@ -7,7 +7,7 @@ import Toybox.Time;
 // Holt den Live-Status eines Flugs.
 // Strecke mit AMS -> Schiphol Public Flight API (OAuth2), sonst aviationstack.
 class LiveFetcher {
-    private var _view as TravelView;
+    private var _cb as Method;
     private var _seg as Dictionary = {};
     private var _iata as String = "";
     private var _dir as String = "D";
@@ -15,8 +15,22 @@ class LiveFetcher {
     private var _dates as Array<String> = [] as Array<String>;
     private var _retried as Boolean = false;
 
-    function initialize(view as TravelView) {
-        _view = view;
+    // cb: method(live as Dictionary?, err as String?)
+    function initialize(cb as Method) {
+        _cb = cb;
+    }
+
+    // Ergebnis speichern, Erinnerungen an die neue Zeit anpassen, View informieren
+    private function done(live as Dictionary?, err as String?) as Void {
+        if (live != null) {
+            Log.i("Status ok: " + live["state"] + " " + live["status"] + " Gate " + live["gate"] + " +" + live["delay"]);
+            live.put("fl", RLData.normFlight(_seg[:flight] as String));
+            Application.Storage.setValue("live" + _seg[:slot], live as Dictionary<String, String or Number>);
+            Alerts.schedule();
+        } else {
+            Log.i("Status-Fehler: " + err);
+        }
+        _cb.invoke(live, err);
     }
 
     // Startet die Abfrage. Gibt eine Fehlermeldung zurück oder null, wenn gestartet.
@@ -149,22 +163,22 @@ class LiveFetcher {
     function onAfkl(code as Number, data as Dictionary or String or PersistedContent.Iterator or Null) as Void {
         Log.i("AF-KLM " + code);
         if (code != 200 || !(data instanceof Dictionary)) {
-            _view.onLive(null, code == 403 || code == 401 ? "AF-KLM: Key ungültig" : "AF-KLM " + errorText(code, null));
+            done(null, code == 403 || code == 401 ? "AF-KLM: Key ungültig" : "AF-KLM " + errorText(code, null));
             return;
         }
         var flights = data["operationalFlights"];
         if (!(flights instanceof Array) || flights.size() == 0) {
-            _view.onLive(null, "AF-KLM: nicht gefunden");
+            done(null, "AF-KLM: nicht gefunden");
             return;
         }
         var f = flights[0];
         if (!(f instanceof Dictionary)) {
-            _view.onLive(null, "AF-KLM: Antwort unlesbar");
+            done(null, "AF-KLM: Antwort unlesbar");
             return;
         }
         var legs = f["flightLegs"];
         if (!(legs instanceof Array) || legs.size() == 0) {
-            _view.onLive(null, "AF-KLM: keine Daten");
+            done(null, "AF-KLM: keine Daten");
             return;
         }
         // passendes Leg zur Abflugstadt der Strecke
@@ -182,7 +196,7 @@ class LiveFetcher {
             }
         }
         if (!(leg instanceof Dictionary)) {
-            _view.onLive(null, "AF-KLM: keine Daten");
+            done(null, "AF-KLM: keine Daten");
             return;
         }
 
@@ -199,7 +213,7 @@ class LiveFetcher {
         var belt = firstOf(digAny(leg, ["arrivalInformation", "airport", "places", "baggageBelt"]));
         var cancelled = dig(leg, ["irregularity", "cancelled"]);
 
-        _view.onLive({
+        done({
             "t" => Time.now().value(),
             "date" => _wanted,
             "src" => "AFKL",
@@ -276,13 +290,13 @@ class LiveFetcher {
             Application.Storage.setValue("sphExp", Time.now().value() + ttlN);
             schipholFlights();
         } else {
-            _view.onLive(null, (code == -104 || code == -2) ? "Kein Handy verbunden" : "Schiphol-Login " + code);
+            done(null, (code == -104 || code == -2) ? "Kein Handy verbunden" : "Schiphol-Login " + code);
         }
     }
 
     private function schipholFlights() as Void {
         if (_dates.size() == 0) {
-            _view.onLive(null, "Schiphol: nicht gefunden");
+            done(null, "Schiphol: nicht gefunden");
             return;
         }
         var date = _dates[0];
@@ -319,7 +333,7 @@ class LiveFetcher {
             return;
         }
         if (code != 200 || !(data instanceof Dictionary)) {
-            _view.onLive(null, code == 403 ? "Schiphol: nicht freigegeben" : errorText(code, null));
+            done(null, code == 403 ? "Schiphol: nicht freigegeben" : errorText(code, null));
             return;
         }
         var list = data["flights"];
@@ -368,7 +382,7 @@ class LiveFetcher {
             sched = timeOf(hit["scheduleDateTime"]);
         }
 
-        _view.onLive({
+        done({
             "t" => Time.now().value(),
             "date" => _wanted,
             "src" => "SPH",
@@ -409,7 +423,7 @@ class LiveFetcher {
         else if (status.equals("en-route")) { st = "AIR"; }
         else if (status.equals("landed")) { st = "LND"; }
         else if (status.equals("cancelled")) { st = "CNX"; }
-        _view.onLive({
+        done({
             "t" => Time.now().value(),
             "date" => _wanted,
             "src" => "AL",
@@ -427,7 +441,7 @@ class LiveFetcher {
     private function fallback(reason as String) as Void {
         var err = aviationStart();
         if (err != null) {
-            _view.onLive(null, reason);
+            done(null, reason);
         }
     }
 
@@ -436,12 +450,12 @@ class LiveFetcher {
     function onAviation(code as Number, data as Dictionary or String or PersistedContent.Iterator or Null) as Void {
         Log.i("aviationstack " + code);
         if (code != 200 || !(data instanceof Dictionary)) {
-            _view.onLive(null, errorText(code, data));
+            done(null, errorText(code, data));
             return;
         }
         var list = data["data"];
         if (!(list instanceof Array) || list.size() == 0) {
-            _view.onLive(null, "Flug nicht gefunden");
+            done(null, "Flug nicht gefunden");
             return;
         }
         var hit = null;
@@ -453,12 +467,12 @@ class LiveFetcher {
             }
         }
         if (!(hit instanceof Dictionary)) {
-            _view.onLive(null, "Noch keine Daten für " + _wanted);
+            done(null, "Noch keine Daten für " + _wanted);
             return;
         }
         var dep = hit["departure"];
         var arr = hit["arrival"];
-        _view.onLive({
+        done({
             "t" => Time.now().value(),
             "date" => _wanted,
             "src" => "AVS",

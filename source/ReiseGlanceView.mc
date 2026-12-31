@@ -20,7 +20,7 @@ class ReiseGlanceView extends WatchUi.GlanceView {
         var idx = RLData.nextSegment(segs);
         if (idx >= 0) {
             var s = segs[idx];
-            var diff = (s[:dep] as Number) - Time.now().value();
+            var diff = (RLData.effDep(s) as Number) - Time.now().value();
             if (diff < 14 * 86400 && s[:noTime] != true) {
                 var route = s[:route] as String;
                 line1 = route.length() > 0 ? route : (s[:flight] as String);

@@ -67,7 +67,7 @@
 
     <settings>
         <setting propertyKey="@Properties.Trip" title="@Strings.STrip">
-            <settingConfig type="alphaNumeric" maxLength="2000"/>
+            <settingConfig type="alphaNumeric" maxLength="4000"/>
         </setting>
         <setting propertyKey="@Properties.List1Name" title="@Strings.SList1Name">
             <settingConfig type="alphaNumeric"/>

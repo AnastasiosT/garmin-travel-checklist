@@ -8,6 +8,10 @@ module MainMenu {
         var menu = new WatchUi.Menu2({:title => "Reise & Listen"});
         menu.addItem(new WatchUi.MenuItem("Reise", travelLabel(), :travel, null));
         menu.addItem(new WatchUi.MenuItem("Im Flug", "GPS: Distanz, Tempo, Ankunft", :flight, null));
+        var conn = Connection.find();
+        if (conn != null) {
+            menu.addItem(new WatchUi.MenuItem("Umstieg " + Connection.airport(conn), Connection.label(conn), :connection, null));
+        }
         var dest = Weather.nextDest();
         if (dest.length() > 0) {
             menu.addItem(new WatchUi.MenuItem("Wetter " + dest, weatherLabel(dest), :weather, null));
@@ -51,7 +55,7 @@ module MainMenu {
         if (s[:noTime] == true) {
             return (s[:route] as String) + " am " + (s[:depText] as String);
         }
-        return "Abflug in " + RLData.countdown((s[:dep] as Number) - Time.now().value());
+        return "Abflug in " + RLData.countdown((RLData.effDep(s) as Number) - Time.now().value());
     }
 
     // Flüge, die noch anstehen oder vor weniger als 3 h gestartet sind
@@ -111,6 +115,9 @@ class MainMenuDelegate extends WatchUi.Menu2InputDelegate {
             WatchUi.pushView(v, new TravelDelegate(v), WatchUi.SLIDE_LEFT);
         } else if (id == :flight) {
             WatchUi.pushView(new FlightView(), new WatchUi.BehaviorDelegate(), WatchUi.SLIDE_LEFT);
+        } else if (id == :connection) {
+            var c = new ConnectionView();
+            WatchUi.pushView(c, new ConnectionDelegate(c), WatchUi.SLIDE_LEFT);
         } else if (id == :weather) {
             var w = new WeatherView(Weather.nextDest());
             WatchUi.pushView(w, new WeatherDelegate(w), WatchUi.SLIDE_LEFT);
