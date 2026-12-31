@@ -1,60 +1,75 @@
-# Reise & Listen (Garmin Enduro 3)
+# Garmin Travel Checklist
 
-Connect-IQ-App mit Checklisten, Reisehelfer und Live-Flugstatus (aviationstack).
+A Connect IQ app for the Garmin Enduro 3 that combines packing checklists with a flight companion. The checklists, countdowns and in-flight view work offline. The watch interface is in German, and the app appears there as **Reise+Listen**.
 
-## Bedienung
+## Features
 
-**Hauptmenü:** Reise, darunter deine Checklisten (mit Fortschritt).
+| Feature | Menu entry | What it does |
+|---|---|---|
+| Trips | Reise | Up to 8 flights with countdown, gate, seat and booking code |
+| Live status | Reise, then tap | Delay, new departure time, terminal, gate and baggage belt |
+| In-flight view | Im Flug | Remaining distance, speed, altitude and estimated arrival from GPS |
+| Weather | Wetter | Forecast and local time at the next destination |
+| Checklists | your list names | Up to 3 lists with saved progress |
+| Past flights | Vergangene Flüge | Flights that left more than 3 hours ago |
+| Boarding alerts | runs in background | Reminders 60, 30, 15 and 5 minutes before boarding |
+| Glance | glance list | Next flight within 14 days, otherwise progress of the first list |
 
-**Checkliste:** Eintrag antippen oder Start drücken = abhaken. Ganz unten "Zurücksetzen".
-Wenn alles erledigt ist, vibriert die Uhr zweimal.
+Boarding time is estimated: 30 minutes before departure, or 45 minutes on routes over 3,500 km.
 
-**Reise:**
-- Wischen oder hoch/runter: zwischen Flügen wechseln
-- Tippen oder Start: Live-Status laden (Verspätung, neue Abflugzeit, Terminal, Gate, Gepäckband)
-- Zurück: Menü
+## Controls
 
-**Glance:** Bis 14 Tage vor Abflug Strecke + Countdown (+ Verspätung), sonst Fortschritt der ersten Liste.
+- **Checklist:** tap an item or press Start to tick it off. The reset option is at the bottom. The watch vibrates when a list is complete.
+- **Trips:** swipe or press Up/Down to switch flights. Tap or press Start to load the live status.
 
-## Einrichten
+## Live status sources
 
-1. VS Code + Extension "Monkey C" installieren
-2. Connect IQ SDK Manager von developer.garmin.com laden, aktuelles SDK und das Gerät "Enduro 3" herunterladen
-3. In VS Code: `Monkey C: Generate a Developer Key` (einmalig)
-4. Ordner `ReiseListen` öffnen, `Run > Run Without Debugging` startet den Simulator
-   - Einstellungen im Simulator: `File > Edit Persistent Storage > Edit Application.Properties data`
-5. Für die Uhr: `Monkey C: Build for Device` → Enduro 3 → `.prg` per USB nach `GARMIN/APPS` kopieren
-   (Mac: per OpenMTP oder Android File Transfer, die Uhr nutzt MTP)
+The app only requests flight status when you tap, never automatically. It picks the source by flight:
 
-## Wichtig: Einstellungen und Sideload
-
-Die App-Einstellungen in der Garmin-Connect-App gibt es nur für Apps aus dem Connect IQ Store.
-Bei einer per USB kopierten `.prg` hast du zwei Wege:
-
-- **Beta-App (empfohlen):** Im Connect IQ Developer-Portal die `.iq` als *Beta App* hochladen
-  (`Monkey C: Export Project`). Beta-Apps sind nur für dich sichtbar, du installierst sie normal aus dem Store
-  und kannst alles bequem in Garmin Connect einstellen.
-- **Standardwerte:** Werte direkt in `resources/settings/settings.xml` eintragen und neu bauen.
-
-## Felder
-
-| Feld | Beispiel |
+| Flight | Source |
 |---|---|
-| Flugnummer | `KL1234` (IATA, Leerzeichen egal) |
-| Strecke | `STR-AMS` |
-| Abflug Ortszeit | `14.11.2026 06:00` oder `2026-11-14 06:00` |
-| UTC-Versatz Abflugort | Stuttgart/Amsterdam im Winter `+1`, Kuala Lumpur `+8`, Indien `+5:30` |
-| Heimat-Zeitzone | `+1` (Sommerzeit: `+2`) |
-| Listen-Einträge | `Reisepass,Ladekabel,Powerbank` |
+| Departing from AMS | Schiphol Public Flight API |
+| Other KLM and Air France flights | Air France-KLM Open Data |
+| Other flights arriving at AMS | Schiphol Public Flight API |
+| Everything else | AirLabs, with aviationstack as fallback |
 
-Der Versatz ist fest, Sommerzeit stellst du selbst um.
+A source without a key is skipped. Weather comes from Open-Meteo and needs no key.
 
-## Live-Status (aviationstack)
+Requests go through the phone, so the watch must be connected to it. The last result stays visible offline.
 
-1. Kostenlosen Key auf aviationstack.com holen und unter "aviationstack API-Key" eintragen
-2. Free-Plan: 100 Requests pro Monat, deshalb lädt die App nur auf Tippen, nie automatisch
-3. Letzter Stand wird gespeichert und bleibt offline sichtbar ("Stand HH:MM")
-4. Die Anfrage läuft über dein Handy, ohne Bluetooth-Verbindung zum Handy geht es nicht
+## Build and install
 
-Hinweis: aviationstack liefert Zeiten in Ortszeit des Flughafens, auch wenn `+00:00` dahintersteht.
-Die App zeigt deshalb nur HH:MM daraus an.
+1. Install VS Code and Garmin's **Monkey C** extension.
+2. Install the Connect IQ SDK Manager and download the current SDK plus the **Enduro 3** device.
+3. Run `Monkey C: Generate a Developer Key` once. Keep the key outside this repo.
+4. Press `Ctrl+F5` to run the app in the simulator.
+
+Then choose how to install it on the watch:
+
+- **Private beta app (recommended):** run `Monkey C: Export Project`, upload the `.iq` file at apps.garmin.com and tick **Beta App**. Flights, lists and keys can then be edited on the phone in the app settings.
+- **USB:** run `Monkey C: Build for Device` and copy the `.prg` to `GARMIN/Apps`. Settings can't be edited on the phone this way, so set the defaults in `resources/settings/settings.xml` and rebuild.
+
+## Settings
+
+| Setting | Example |
+|---|---|
+| Flight number | `KL1234` |
+| Route | `STR-AMS` |
+| Departure, local time | `14.11.2026 06:00` or `2026-11-14 06:00` |
+| UTC offset at departure airport | `+1`, `-5`, `+5:30` |
+| Home time zone | `+1` |
+| List items | `Passport,Charger,Power bank` |
+| Boarding passes | Barcode text (IATA BCBP), several separated by `\|` |
+
+A boarding pass fills in the seat and booking code. If its flight isn't in the list yet, the app adds it without a departure time.
+
+UTC offsets are fixed, so adjust them yourself for daylight saving time.
+
+## Limitations
+
+- Weather, long-haul detection and remaining distance only work for airports listed in `source/Airports.mc`.
+- Never commit API keys. Enter them in the app settings.
+
+## Troubleshooting
+
+Create an empty file `GARMIN/Apps/LOGS/REISELISTEN.TXT` on the watch. The app then writes its log there.
