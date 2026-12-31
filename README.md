@@ -24,7 +24,7 @@ Boarding time is estimated: 30 minutes before departure, or 45 minutes on routes
 
 ## Trip planner page
 
-`web/index.html` is a small phone page for entering flights. It works out the UTC offset, including daylight saving time, and previews the next flight as the watch shows it.
+`web/index.html` is a small phone page for entering flights. It works out the UTC offset, including daylight saving time, and shows your routes on a globe with a countdown to the next flight.
 
 1. Add your flights and tap **Copy for watch**.
 2. In the Connect IQ app, open the settings of Reise+Listen.
