@@ -186,7 +186,47 @@ module RLData {
         return m.value() - parseOffset(tz);
     }
 
-    function segments() as Array<Dictionary> {
+    function makeSeg(slot as Number, flight as String, route as String, depText as String,
+                     tz as String, gate as String, seat as String, pnr as String) as Dictionary {
+        return {
+            :slot => slot,
+            :flight => flight,
+            :route => route,
+            :depText => depText,
+            :tz => parseOffset(tz),
+            :dep => parseDep(depText, tz),
+            :gate => gate,
+            :seat => seat,
+            :pnr => pnr,
+            :noTime => false
+        };
+    }
+
+    // Reise-Import von der Handy-Seite (web/index.html), Flüge mit | getrennt:
+    // Flugnummer;Strecke;JJJJ-MM-TT HH:MM;UTC-Versatz;Gate;Sitz;Buchungscode
+    function importedSegments() as Array<Dictionary> {
+        var out = [] as Array<Dictionary>;
+        var raw = trim(prop("Trip"));
+        if (raw.length() == 0) {
+            return out;
+        }
+        var recs = split(raw, '|');
+        for (var i = 0; i < recs.size() && out.size() < SEG_COUNT; i++) {
+            var f = split(recs[i], ';');
+            if (f.size() < 4) {
+                continue;
+            }
+            while (f.size() < 7) {
+                f.add("");
+            }
+            out.add(makeSeg(out.size() + 1, trim(f[0]), trim(f[1]), trim(f[2]), trim(f[3]),
+                            trim(f[4]), trim(f[5]), trim(f[6])));
+        }
+        return out;
+    }
+
+    // Flüge aus den Einzelfeldern Seg1..Seg8
+    function manualSegments() as Array<Dictionary> {
         var out = [] as Array<Dictionary>;
         for (var i = 1; i <= SEG_COUNT; i++) {
             var p = "Seg" + i;
@@ -195,20 +235,17 @@ module RLData {
             if (flight.length() == 0 && route.length() == 0) {
                 continue;
             }
-            var depText = trim(prop(p + "Dep"));
-            var tz = prop(p + "Tz");
-            out.add({
-                :slot => i,
-                :flight => flight,
-                :route => route,
-                :depText => depText,
-                :tz => parseOffset(tz),
-                :dep => parseDep(depText, tz),
-                :gate => trim(prop(p + "Gate")),
-                :seat => trim(prop(p + "Seat")),
-                :pnr => "",
-                :noTime => false
-            });
+            out.add(makeSeg(i, flight, route, trim(prop(p + "Dep")), prop(p + "Tz"),
+                            trim(prop(p + "Gate")), trim(prop(p + "Seat")), ""));
+        }
+        return out;
+    }
+
+    // Der Import ersetzt die Einzelfelder, sobald er mindestens einen Flug enthält
+    function segments() as Array<Dictionary> {
+        var out = importedSegments();
+        if (out.size() == 0) {
+            out = manualSegments();
         }
         applyBcbp(out);
 
@@ -382,12 +419,20 @@ module RLData {
         }
     }
 
-    // Gespeicherter Live-Status eines Flug-Slots (oder null)
-    function liveStatus(slot as Number) as Dictionary? {
-        var d = Application.Storage.getValue("live" + slot);
-        if (d instanceof Dictionary) {
-            return d;
+    // Gespeicherter Live-Status eines Flugs. Nur gültig, wenn Datum und Flugnummer
+    // passen, denn nach einem neuen Import kann der Slot einem anderen Flug gehören.
+    function liveFor(seg as Dictionary) as Dictionary? {
+        var d = Application.Storage.getValue("live" + seg[:slot]);
+        if (!(d instanceof Dictionary) || seg[:dep] == null) {
+            return null;
         }
-        return null;
+        var want = isoDate((seg[:dep] as Number) + (seg[:tz] as Number));
+        if (d["date"] == null || !d["date"].toString().equals(want)) {
+            return null;
+        }
+        if (d["fl"] == null || !d["fl"].toString().equals(normFlight(seg[:flight] as String))) {
+            return null;
+        }
+        return d;
     }
 }

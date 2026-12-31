@@ -25,10 +25,8 @@ class ReiseGlanceView extends WatchUi.GlanceView {
                 var route = s[:route] as String;
                 line1 = route.length() > 0 ? route : (s[:flight] as String);
                 line2 = "Abflug in " + RLData.countdown(diff);
-                var live = RLData.liveStatus(s[:slot] as Number);
-                if (live != null && live["date"] != null
-                    && live["date"].toString().equals(RLData.isoDate((s[:dep] as Number) + (s[:tz] as Number)))
-                    && live["delay"] != null) {
+                var live = RLData.liveFor(s);
+                if (live != null && live["delay"] != null) {
                     var d = live["delay"].toString();
                     if (d.length() > 0 && !d.equals("0")) {
                         line2 += " (+" + d + ")";

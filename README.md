@@ -22,6 +22,25 @@ Boarding time is estimated: 30 minutes before departure, or 45 minutes on routes
 - **Checklist:** tap an item or press Start to tick it off. The reset option is at the bottom. The watch vibrates when a list is complete.
 - **Trips:** swipe or press Up/Down to switch flights. Tap or press Start to load the live status.
 
+## Trip planner page
+
+`web/index.html` is a small phone page for entering flights. It works out the UTC offset, including daylight saving time, and previews the next flight as the watch shows it.
+
+1. Add your flights and tap **Copy for watch**.
+2. In the Connect IQ app, open the settings of Reise+Listen.
+3. Replace the content of **Reise-Import** with the copied text and save.
+
+This needs the private beta app, because apps copied by USB have no settings on the phone.
+
+The import holds up to 8 flights separated by `|`, each with these fields:
+
+```
+flight;route;YYYY-MM-DD HH:MM;UTC offset;gate;seat;booking code
+KL1234;STR-AMS;2027-03-01 06:00;+1;B12;18D;ABC123
+```
+
+While the import contains a flight, the single flight fields are ignored. Clear it to use them again.
+
 ## Live status sources
 
 The app only requests flight status when you tap, never automatically, and only from 24 hours before departure. It picks the source by flight:
@@ -53,6 +72,7 @@ Then choose how to install it on the watch:
 
 | Setting | Example |
 |---|---|
+| Trip import | Text from the trip planner page |
 | Flight number | `KL1234` |
 | Route | `STR-AMS` |
 | Departure, local time | `14.11.2026 06:00` or `2026-11-14 06:00` |
@@ -63,7 +83,7 @@ Then choose how to install it on the watch:
 
 A boarding pass fills in the seat and booking code. If its flight isn't in the list yet, the app adds it without a departure time.
 
-UTC offsets are fixed, so adjust them yourself for daylight saving time.
+UTC offsets in the single flight fields are fixed, so adjust them yourself for daylight saving time.
 
 ## Limitations
 

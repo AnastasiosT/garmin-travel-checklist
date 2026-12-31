@@ -2,6 +2,8 @@
     <strings>
         <string id="AppName">Reise+Listen</string>
 
+        <string id="STrip">Reise-Import (Text von der Handy-Seite einfügen)</string>
+
         <string id="SList1Name">Liste 1: Name</string>
         <string id="SList1Items">Liste 1: Einträge (kommagetrennt)</string>
         <string id="SList2Name">Liste 2: Name</string>

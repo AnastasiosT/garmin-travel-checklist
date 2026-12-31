@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Garmin trip planner</title>
+<meta name="claude:search" content="Flight planner for a Garmin watch app. You enter flights with number, route, date, time, gate, seat and booking code, see a round watch preview of the next flight, and copy one text to paste into the watch app's settings. Sky blue page with boarding pass cards. Also called flight list, travel companion or itinerary editor.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#8fd0f5,#08293d);--ink:light-dark(#06202f,#e9f6fd);--soft:light-dark(#17445c,#a5cbdf);--card:light-dark(#fff,#113a53);--line:light-dark(#c3dbe8,#2a5872);--act:light-dark(#d63a12,#ff7a52);--on:light-dark(#fff,#220a02)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+main{max-width:920px;margin:auto;padding:24px 16px 150px}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:8px;padding:8px 16px;font-weight:600;cursor:pointer;background:none}
+.go{background:var(--act);color:var(--on)}.alt{border:2px solid currentColor}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:24px;align-items:center}
+h1{font-size:clamp(36px,8vw,52px)}.top p{max-width:34ch;margin:10px 0 18px}
+.watch{width:min(100%,300px);margin:auto;display:block}
+.watch text{text-anchor:middle;font-family:Barlow,sans-serif;fill:#fff}
+@media(max-width:600px){.top{grid-template-columns:1fr;gap:12px}.watch{width:240px}}
+</style>
+<section class="top">
+ <div><h1>Garmin trip planner</h1><p>Add your flights here, then copy them to the watch in one go.</p><button class="go" id="add">Add flight</button></div>
+ <svg class="watch" viewBox="0 0 300 330" role="img" aria-label="Preview of the watch screen">
+  <path d="M92 0h116l12 60H80zM80 270h140l-12 60H92z" fill="#23292d"/>
+  <circle cx="150" cy="165" r="140" fill="#4b545a"/><circle cx="150" cy="165" r="140" fill="none" stroke="#7d8a92" stroke-width="3"/>
+  <rect x="284" y="104" width="12" height="28" rx="4" fill="#4b545a"/><rect x="284" y="198" width="12" height="28" rx="4" fill="#4b545a"/>
+  <circle cx="150" cy="165" r="118" fill="#000"/>
+  <text id="w1" x="150" y="80" font-size="13" style="fill:#aab3b8"></text><text id="w2" x="150" y="110" font-size="25" font-weight="600"></text>
+  <text id="w3" x="150" y="130" font-size="12" style="fill:#aab3b8"></text><text id="w4" x="150" y="172" font-size="34" font-weight="600" style="fill:#ffd400"></text>
+  <text id="w5" x="150" y="204" font-size="17"></text><text id="w6" x="150" y="224" font-size="13"></text><text id="w7" x="150" y="256" font-size="11" style="fill:#8b9499"></text>
+ </svg>
+</section>
+<style>
+#list{display:grid;gap:12px;margin-top:28px}
+.pass{display:grid;grid-template-columns:minmax(0,1fr) auto;background:var(--card);border-radius:12px;overflow:hidden}
+.pass>div{padding:14px 16px}.pass .big{font-size:34px}.pass p{margin:2px 0}.pass .d{color:var(--soft)}
+.pass nav{display:grid;border-left:2px dashed var(--line);align-content:center;padding:6px}
+.past{opacity:.72}.warn{color:var(--act);font-weight:600}
+.void{background:var(--card);border-radius:12px;padding:28px 20px}.void h2{font-size:28px}
+h2.sec{font-size:24px;margin-top:12px}
+ol{padding-left:22px;max-width:62ch}li{margin:6px 0}details{margin-top:32px}summary{font-weight:600;min-height:44px;cursor:pointer;padding:10px 0}
+</style>
+<section id="list" aria-live="polite"><p>Loading your flights…</p></section>
+<p id="store" hidden>Saved only in this browser, because the page couldn't reach its storage.</p>
+<details id="help"><summary>How to get flights onto the watch</summary>
+<ol><li>Tap <b>Copy for watch</b> below.</li><li>Open the Connect IQ app on your phone, then your Enduro 3 and <b>Reise+Listen</b>.</li><li>Open <b>Einstellungen</b> (Settings) and replace everything in <b>Reise-Import</b> with the copied text.</li><li>Save, then open the app on the watch.</li></ol>
+<p>This needs the app installed as a private beta app. A copy installed by USB has no settings on the phone.</p></details>
+</main>
+<style>
+.bar{position:fixed;inset:auto 0 0;background:var(--ink);color:var(--bg);padding:12px max(16px,calc(50vw - 444px)) max(12px,env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.bar textarea{grid-column:1/-1;width:100%;height:76px;font:13px/1.4 monospace}
+dialog{border:0;border-radius:14px;background:var(--card);color:var(--ink);width:min(520px,calc(100vw - 24px));padding:20px;max-height:92dvh;overflow:auto}
+dialog::backdrop{background:#0009}dialog h2{font-size:30px;margin-bottom:12px}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.f label{font-weight:600;font-size:15px}
+.f input{display:block;width:100%;min-height:46px;border:2px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 10px;font-size:16px;font-weight:500;-webkit-appearance:none;appearance:none}
+.f .w{grid-column:1/-1}.up{text-transform:uppercase}.act{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+#note{margin:12px 0 0;color:var(--soft)}#err{margin:10px 0 0}
+</style>
+<div class="bar"><span id="msg" role="status"></span><span><button class="alt" id="undo" hidden>Undo</button> <button class="go" id="copy">Copy for watch</button></span><textarea id="out" readonly hidden aria-label="Text for the watch"></textarea></div>
+<dialog id="dlg" aria-labelledby="dt"><form id="form" novalidate><h2 id="dt">Add flight</h2>
+<div class="f">
+<label class="w">Flight number<input id="flight" class="up" placeholder="KL1832" autocomplete="off" autocapitalize="characters"></label>
+<label>From<input id="from" class="up" placeholder="STR" maxlength="3" list="ap" autocomplete="off" autocapitalize="characters"></label>
+<label>To<input id="to" class="up" placeholder="AMS" maxlength="3" list="ap" autocomplete="off" autocapitalize="characters"></label>
+<label>Departure date<input id="date" type="date"></label>
+<label>Local time<input id="time" type="time"></label>
+<label class="w" id="offbox" hidden>UTC offset at departure airport<input id="off" placeholder="-5 or +5:30" autocomplete="off"></label>
+<label>Seat<input id="seat" class="up" placeholder="18D" maxlength="4" autocomplete="off"></label>
+<label>Gate<input id="gate" class="up" maxlength="5" autocomplete="off"></label>
+<label class="w">Booking code<input id="pnr" class="up" maxlength="8" autocomplete="off" autocapitalize="characters"></label>
+</div><p id="note"></p><p id="err" class="warn" role="alert"></p>
+<div class="act"><button type="button" id="cancel">Cancel</button><button class="go" id="save">Save flight</button></div></form><datalist id="ap"></datalist></dialog>
+<script>
+{
+const $=i=>document.getElementById(i), MAX=8;
+// Same airports as source/Airports.mc, with the time zone for the UTC offset
+const AP={};
+`STR Stuttgart Europe/Berlin,AMS Amsterdam Europe/Amsterdam,KUL Kuala_Lumpur Asia/Kuala_Lumpur,FRA Frankfurt Europe/Berlin,MUC Munich Europe/Berlin,CDG Paris Europe/Paris,LHR London Europe/London,ZRH Zurich Europe/Zurich,VIE Vienna Europe/Vienna,CPH Copenhagen Europe/Copenhagen,HAM Hamburg Europe/Berlin,BER Berlin Europe/Berlin,DUS Düsseldorf Europe/Berlin,BCN Barcelona Europe/Madrid,MAD Madrid Europe/Madrid,FCO Rome Europe/Rome,ATH Athens Europe/Athens,SKG Thessaloniki Europe/Athens,IST Istanbul Europe/Istanbul,LIS Lisbon Europe/Lisbon,DUB Dublin Europe/Dublin,JFK New_York America/New_York,EWR Newark America/New_York,BOS Boston America/New_York,ATL Atlanta America/New_York,DTW Detroit America/Detroit,MSP Minneapolis America/Chicago,ORD Chicago America/Chicago,IAD Washington America/New_York,MIA Miami America/New_York,MCO Orlando America/New_York,DFW Dallas America/Chicago,DEN Denver America/Denver,LAX Los_Angeles America/Los_Angeles,SFO San_Francisco America/Los_Angeles,SEA Seattle America/Los_Angeles,SLC Salt_Lake_City America/Denver,LAS Las_Vegas America/Los_Angeles,RDU Raleigh America/New_York,CVG Cincinnati America/New_York,YYZ Toronto America/Toronto,DXB Dubai Asia/Dubai,SIN Singapore Asia/Singapore,BKK Bangkok Asia/Bangkok,HKG Hong_Kong Asia/Hong_Kong,NRT Tokyo_Narita Asia/Tokyo,HND Tokyo_Haneda Asia/Tokyo,CGK Jakarta Asia/Jakarta`
+ .split(',').forEach(r=>{const[c,n,z]=r.split(' ');AP[c]={name:n.replace(/_/g,' '),tz:z}});
+$('ap').innerHTML=Object.entries(AP).map(([c,a])=>`<option value="${c}">${a.name}</option>`).join('');
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const clean=s=>String(s??'').toUpperCase().replace(/[;|]/g,'').trim();
+const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const wall=(d,t)=>Date.UTC(...d.split('-').map((n,i)=>i===1?n-1:+n),...t.split(':').map(Number));
+function offAt(ms,tz){const p={};for(const x of new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'}).formatToParts(ms))p[x.type]=+x.value;return Math.round((Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-ms)/6e4)}
+function zoneMin(d,t,tz){const w=wall(d,t);let o=offAt(w,tz);return offAt(w-o*6e4,tz)}
+const offText=m=>(m<0?'-':'+')+Math.floor(Math.abs(m)/60)+(m%60?':'+String(Math.abs(m)%60).padStart(2,'0'):'');
+function offMin(s){const m=/^([+-]?)(\d{1,2})(?::([0-5]\d))?$/.exec(String(s??'').trim());return m&&+m[2]<=14?(m[1]==='-'?-1:1)*(m[2]*60+(+m[3]||0)):null}
+const offOf=f=>AP[f.from]?zoneMin(f.date,f.time,AP[f.from].tz):offMin(f.off)??0;
+const dep=f=>wall(f.date,f.time)-offOf(f)*6e4;
+const isPast=f=>dep(f)<=Date.now()-3*36e5;
+const valid=f=>f&&/^\d{4}-\d\d-\d\d$/.test(f.date)&&/^\d\d:\d\d$/.test(f.time);
+
+let flights=new Map(),loaded=false,col=null,editing=null,gone=null,lastMsg='';
+const sorted=()=>[...flights.values()].filter(valid).sort((a,b)=>dep(a)-dep(b));
+// Upcoming flights first; free places go to the most recent past flights
+function forWatch(){const a=sorted(),up=a.filter(f=>!isPast(f)).slice(0,MAX),room=MAX-up.length;return[...(room?a.filter(isPast).slice(-room):[]),...up]}
+const text=()=>forWatch().map(f=>[f.flight,f.from+'-'+f.to,f.date+' '+f.time,offText(offOf(f)),f.gate,f.seat,f.pnr].map(clean).join(';')).join('|');
+function count(ms){const s=Math.floor(ms/1000);return s>=86400?`${Math.floor(s/86400)} T ${Math.floor(s%86400/3600)} h`:s>=3600?`${Math.floor(s/3600)} h ${Math.floor(s%3600/60)} min`:`${Math.floor((s+59)/60)} min`}
+
+function card(f){const day=new Date(wall(f.date,f.time)).toLocaleDateString('en-GB',{timeZone:'UTC',weekday:'short',day:'numeric',month:'short',year:'numeric'});
+ const ex=[f.seat&&'Seat '+f.seat,f.gate&&'Gate '+f.gate,f.pnr&&'Code '+f.pnr].filter(Boolean).join(' · ');
+ const un=[f.from,f.to].filter(c=>!AP[c]);
+ return `<article class="pass${isPast(f)?' past':''}"><div><div class="big">${esc(f.from)} to ${esc(f.to)}</div><p><b>${esc(f.flight)}</b> · ${day}, ${esc(f.time)}</p><p class="d">${ex?esc(ex)+' · ':''}UTC${offText(offOf(f))}</p>${un.length?`<p class="d">The watch doesn't know ${esc(un.join(' and '))}, so weather and distance may be missing.</p>`:''}</div><nav aria-label="${esc(f.flight)}"><button data-e="${esc(f.id)}">Edit</button><button data-x="${esc(f.id)}">Delete</button></nav></article>`}
+function draw(){const a=sorted(),up=a.filter(f=>!isPast(f)),old=a.filter(isPast).reverse(),n=up.find(f=>dep(f)>Date.now())||up[0];
+ if(loaded)$('list').innerHTML=(up.length?up.map(card).join(''):`<div class="void"><h2>No upcoming flights</h2><p>Add your January flights one by one. The UTC offset is filled in for you.</p></div>`)+(old.length?`<h2 class="sec">Past flights</h2>`+old.map(card).join(''):'');
+ const w=n?[`Flug ${up.indexOf(n)+1}/${up.length}`,n.from+'-'+n.to,`${n.flight} | ${n.date} ${n.time}`,dep(n)>Date.now()?count(dep(n)-Date.now()):'Abgeflogen',[n.gate&&'Gate '+n.gate,n.seat&&'Sitz '+n.seat].filter(Boolean).join(' | '),n.pnr?'Code '+n.pnr:'','Tippen: Live-Status']:['','','','','Keine anstehenden Flüge','',''];
+ w.forEach((t,i)=>$('w'+(i+1)).textContent=t);
+ const t=text();$('copy').disabled=!t;$('undo').hidden=!gone;
+ $('msg').textContent=lastMsg||(!loaded?'Loading':!t?'Nothing to copy yet':t===ls.get('gtp-copied')?'No changes since your last copy':up.length>MAX?`The watch holds ${MAX} flights, so only the next ${MAX} are copied`:'Not copied yet');
+ if(!$('out').hidden)$('out').value=t}
+
+async function put(f){flights.set(f.id,f);draw();await store(()=>col.doc(f.id).set(f))}
+async function del(id){flights.delete(id);draw();await store(()=>col.doc(id).delete())}
+async function store(fn){if(!col){ls.set('gtp-flights',JSON.stringify([...flights.values()]));return}
+ try{await fn()}catch(e){lastMsg='Saving failed. Reload the page and try again.';draw()}}
+function local(){if(loaded)return;try{for(const f of JSON.parse(ls.get('gtp-flights')||'[]'))if(!flights.has(f.id))flights.set(f.id,f)}catch{}loaded=true;$('store').hidden=false;draw()}
+
+function auto(){const c=clean($('from').value),d=$('date').value,t=$('time').value,known=!!AP[c];$('offbox').hidden=known||c.length<3;
+ $('note').textContent=known&&d&&t?`${AP[c].name}: UTC${offText(zoneMin(d,t,AP[c].tz))} on that day, filled in automatically.`:!known&&c.length===3?`${c} isn't in the airport list, so enter its UTC offset.`:''}
+const F=['flight','from','to','date','time','off','seat','gate','pnr'];
+function open(f){editing=f?.id||null;$('dt').textContent=editing?'Edit flight':'Add flight';$('err').textContent='';
+ const last=sorted().filter(x=>!isPast(x)).pop();
+ for(const k of F)$(k).value=f?f[k]||'':'';
+ if(!f&&last){$('from').value=last.to;$('date').value=last.date;$('pnr').value=last.pnr||''}
+ auto();if(!$('dlg').open)$('dlg').showModal()}
+$('add').onclick=()=>open();$('cancel').onclick=()=>$('dlg').close();
+for(const k of['from','date','time'])$(k).addEventListener('input',auto);
+$('form').onsubmit=e=>{e.preventDefault();const v={id:editing||crypto.randomUUID()};for(const k of F)v[k]=k==='date'||k==='time'?$(k).value:clean($(k).value);
+ v.flight=v.flight.replace(/\s/g,'');
+ const bad=!/^[A-Z0-9]{2}\d{1,4}$/.test(v.flight)?['flight','Enter a flight number such as KL1832.']:!/^[A-Z]{3}$/.test(v.from)?['from','Enter a three-letter airport code under From.']:!/^[A-Z]{3}$/.test(v.to)?['to','Enter a three-letter airport code under To.']:v.from===v.to?['to','From and To are the same airport.']:!v.date?['date','Choose the departure date.']:!v.time?['time','Enter the local departure time.']:!AP[v.from]&&offMin(v.off)===null?['off','Enter the UTC offset, such as -5 or +5:30.']:null;
+ if(bad){$('err').textContent=bad[1];$(bad[0]).focus();return}
+ if(AP[v.from])v.off='';lastMsg='';$('dlg').close();put(v)};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e)open(flights.get(b.dataset.e));if(b.dataset.x){gone=flights.get(b.dataset.x);lastMsg=gone.flight+' deleted';del(b.dataset.x)}};
+$('undo').onclick=()=>{const f=gone;gone=null;lastMsg='';if(f)put(f)};
+$('copy').onclick=async()=>{const t=text();gone=null;try{await navigator.clipboard.writeText(t);ls.set('gtp-copied',t);$('out').hidden=true;lastMsg='Copied. Paste it into Reise-Import.'}catch{$('out').hidden=false;$('out').value=t;$('out').select();lastMsg='Copy the text below by hand.'}draw();$('help').open=true};
+
+// Keep an open form when a new version of the page loads
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({open:$('dlg').open,editing,v:F.map(k=>$(k).value)}));
+const boot=s=>{if(s?.open){open();editing=s.editing;if(editing)$('dt').textContent='Edit flight';F.forEach((k,i)=>$(k).value=s.v[i]);auto()}};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+
+draw();setInterval(draw,30000);
+(async()=>{const timer=setTimeout(local,10000);
+ try{const db=await window.claude?.use?.('db');if(!db){clearTimeout(timer);local();return}
+  const c=db.collection('flights');
+  c.onSnapshot(s=>{clearTimeout(timer);const early=col?[]:[...flights.values()];col=c;flights=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));loaded=true;$('store').hidden=true;draw();
+   for(const f of early)if(!flights.has(f.id))put(f)},()=>{clearTimeout(timer);local()});
+ }catch{clearTimeout(timer);local()}})();
+}
+</script>
+</body>
+</html>

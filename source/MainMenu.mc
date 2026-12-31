@@ -87,7 +87,7 @@ module MainMenu {
         for (var i = 0; i < past.size(); i++) {
             var s = past[i];
             var sub = s[:depText] as String;
-            var live = RLData.liveStatus(s[:slot] as Number);
+            var live = RLData.liveFor(s);
             if (live != null && live["delay"] != null && live["delay"].toString().length() > 0
                 && !live["delay"].toString().equals("0")) {
                 sub += " | +" + live["delay"].toString() + " min";

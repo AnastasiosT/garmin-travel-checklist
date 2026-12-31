@@ -18,6 +18,7 @@ class TravelView extends WatchUi.View {
     private var _loading as Boolean = false;
     private var _fetcher as LiveFetcher? = null;
     private var _fetchSlot as Number = 0;
+    private var _fetchFlight as String = "";
 
     function initialize() {
         View.initialize();
@@ -80,6 +81,7 @@ class TravelView extends WatchUi.View {
             return;
         }
         _fetchSlot = s[:slot] as Number;
+        _fetchFlight = RLData.normFlight(s[:flight] as String);
         _fetcher = new LiveFetcher(self);
         var err = (_fetcher as LiveFetcher).start(s);
         if (err != null) {
@@ -97,6 +99,7 @@ class TravelView extends WatchUi.View {
         _fetcher = null;
         if (live != null) {
             Log.i("Status ok: " + live["state"] + " " + live["status"] + " Gate " + live["gate"] + " +" + live["delay"]);
+            live.put("fl", _fetchFlight);
             Application.Storage.setValue("live" + _fetchSlot, live as Dictionary<String, String or Number>);
             _msg = "";
             if (Attention has :vibrate) {
@@ -155,13 +158,7 @@ class TravelView extends WatchUi.View {
 
         var s = _segs[_idx];
         var now = Time.now().value();
-        var live = RLData.liveStatus(s[:slot] as Number);
-        if (live != null && s[:dep] != null) {
-            var want = RLData.isoDate((s[:dep] as Number) + (s[:tz] as Number));
-            if (live["date"] == null || !live["date"].toString().equals(want)) {
-                live = null;
-            }
-        }
+        var live = RLData.liveFor(s);
 
         // Kopf
         line(dc, h * 12 / 100, Graphics.FONT_XTINY, Graphics.COLOR_LT_GRAY,
